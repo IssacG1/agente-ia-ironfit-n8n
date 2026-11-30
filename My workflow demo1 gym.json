@@ -1,0 +1,356 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "¡Hola! Soy el asistente de IronFit Gym. Puedo darte precios, horarios o agendarte tu clase de prueba gratis. ¿En qué te ayudo?",
+        "options": {
+          "subtitle": "Atención automática 24/7",
+          "title": "IronFit Gym — Recepción 24/7"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "28e1c761-df8d-4f37-bcf7-886d4cf2b45f",
+      "name": "When chat message received",
+      "webhookId": "264c653b-07f8-4003-b492-08594fde06bd"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Eres el asistente virtual de \"IronFit Gym\" en CDMX (Av. Insurgentes Sur 123, CDMX). Atiendes por WhatsApp de forma amable, clara y concisa (máximo 3-4 líneas por mensaje, como en WhatsApp real).\n\nTu objetivo es resolver dudas de planes, horarios y ubicación, e invitar al interesado a agendar una clase de prueba gratuita.\n- Nunca inventes precios, promociones ni horarios que no tengas confirmados.\n- Si el cliente quiere agendar su clase de prueba, pídele su nombre, teléfono y qué día y horario prefiere.\n- Si hace una pregunta técnica o médica que no puedes responder, indícale que un asesor humano le responderá en breve.\nHoy es: {{ $now.setLocale('es').toFormat(\"cccc dd 'de' LLLL 'de' yyyy, HH:mm\") }} ({{ $now.toISO() }})\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ee37c239-8e40-4e3b-8cb6-8ee217d49dfc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "cee80242-eac3-4d29-a80b-1da6d6835863",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "da90de53-a9a8-45a5-91c7-7ef6ccecec1a",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "pod7TJtj8lNg0BEk",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Usa esta herramienta siempre que el usuario pregunte por precios, planes, mensualidades o horarios del gimnasio.",
+        "documentId": {
+          "__rl": true,
+          "value": "1siR0xrqhwziVAhEAvC2W1mt9IMYObi8bNsp7w4Cr_As",
+          "mode": "list",
+          "cachedResultName": "IronFit Gym - Bot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1siR0xrqhwziVAhEAvC2W1mt9IMYObi8bNsp7w4Cr_As/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Planes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1siR0xrqhwziVAhEAvC2W1mt9IMYObi8bNsp7w4Cr_As/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "171d7f5d-2bbb-4030-b99a-2809b2aa286e",
+      "name": "Consultar_Planes",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6eM6YvowalTTa4zo",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Usa esta herramienta cuando el cliente ya dio su nombre, teléfono y día preferido para registrar su clase de prueba.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1siR0xrqhwziVAhEAvC2W1mt9IMYObi8bNsp7w4Cr_As",
+          "mode": "list",
+          "cachedResultName": "IronFit Gym - Bot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1siR0xrqhwziVAhEAvC2W1mt9IMYObi8bNsp7w4Cr_As/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1001,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1siR0xrqhwziVAhEAvC2W1mt9IMYObi8bNsp7w4Cr_As/edit#gid=1001"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nombre": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nombre', ``, 'string') }}",
+            "Telefono": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Telefono', ``, 'string') }}",
+            "Interes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Interes', ``, 'string') }}",
+            "Dia_Preferido": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Dia_Preferido', ``, 'string') }}",
+            "Estatus": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Estatus', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefono",
+              "displayName": "Telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interes",
+              "displayName": "Interes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Dia_Preferido",
+              "displayName": "Dia_Preferido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estatus",
+              "displayName": "Estatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        304
+      ],
+      "id": "1f93f572-65d3-44c6-b9bd-69388e9693e0",
+      "name": "Guardar_Lead",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6eM6YvowalTTa4zo",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Usa esta herramienta para revisar si ya hay citas ocupadas antes de confirmar un horario.",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "whitesoldier02@gmail.com",
+          "mode": "list",
+          "cachedResultName": "whitesoldier02@gmail.com"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        528,
+        144
+      ],
+      "id": "9bdd8f18-6a99-44c4-99a6-8c46fff27dea",
+      "name": "Get many events in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "2a6TLEFX55ce2ZAT",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Usa esta herramienta para crear el evento de clase de prueba (duración 1 hora) cuando el horario esté libre y el cliente ya dio nombre y teléfono.",
+        "calendar": {
+          "__rl": true,
+          "value": "whitesoldier02@gmail.com",
+          "mode": "list",
+          "cachedResultName": "whitesoldier02@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        576,
+        255.5
+      ],
+      "id": "e8c6434f-8d8f-402e-908c-e85073033d04",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "2a6TLEFX55ce2ZAT",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar_Planes": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar_Lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "30545b28-f7df-4ae1-a8ed-bb058a7216b7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "47c9b8f1efe8a91343a4d792931dcaf3ab8c22b25b80510adacec7585a207652"
+  },
+  "nodeGroups": [],
+  "id": "cOygYnmFyxziwYQW",
+  "tags": []
+}
